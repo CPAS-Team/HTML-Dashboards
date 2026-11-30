@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CPAS | UXO & Explosive Ordnance</title><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style>
+    :root {
+      --navy:#10243e; --navy2:#17395f; --blue:#2f72b7; --cyan:#56b3c2;
+      --orange:#e68a3f; --gold:#f0ba58; --ink:#17202b; --muted:#657180;
+      --paper:#f3f6f9; --card:#fff; --line:#dce4eb; --shadow:0 10px 28px rgba(17,36,62,.09);
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+    button,select,input{font:inherit} button{cursor:pointer}
+    .topbar{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:24px clamp(18px,4vw,56px) 72px;position:relative;overflow:hidden}
+    .topbar:after{content:"";position:absolute;width:360px;height:360px;border:70px solid rgba(86,179,194,.09);border-radius:50%;right:-100px;top:-170px}
+    .brand{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1}
+    .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a9d6df;font-weight:700}
+    h1{font-size:clamp(24px,3vw,38px);line-height:1.1;margin:6px 0 7px;letter-spacing:-.025em}
+    .subtitle{margin:0;color:#d6e1eb;max-width:720px}
+    .file-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+    .load-btn{border:1px solid rgba(255,255,255,.35);background:#fff;color:var(--navy);border-radius:9px;padding:10px 14px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+    #fileInput{display:none}.file-name{font-size:12px;color:#d6e1eb;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    main{max-width:1500px;margin:-46px auto 45px;padding:0 clamp(14px,3vw,40px);position:relative;z-index:2}
+    .shell{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid rgba(220,228,235,.7);overflow:hidden}
+    .tabs{display:flex;background:#f9fbfc;border-bottom:1px solid var(--line);padding:0 20px;gap:4px}
+    .tab{border:0;background:transparent;padding:17px 18px;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}
+    .tab.active{color:var(--blue);border-color:var(--blue)}
+    .page{display:none;padding:23px}.page.active{display:block}
+    .toolbar{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+    .toolbar-left,.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+    .field label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px}
+    select{min-width:185px;background:#fff;border:1px solid #cfd9e1;border-radius:8px;padding:9px 34px 9px 11px;color:var(--ink)}
+    select[multiple]{min-width:230px;height:118px;padding:5px}.filter-help{font-size:11px;color:var(--muted);margin-top:5px}
+    .status{border-radius:20px;padding:7px 11px;font-size:12px;font-weight:700;background:#e9f6f2;color:#25715d}.status.warn{background:#fff3df;color:#9a5d12}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}
+    .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 17px;position:relative;overflow:hidden}
+    .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--blue))}
+    .kpi-label{color:var(--muted);font-size:12px;font-weight:600}.kpi-value{font-size:28px;font-weight:750;letter-spacing:-.03em;margin-top:4px}.kpi-note{font-size:11px;color:#86919c;margin-top:1px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+    .card-head{padding:15px 17px 7px}.card h2{font-size:15px;margin:0}.card p{font-size:12px;color:var(--muted);margin:3px 0 0}
+    .chart{height:360px}.wide-chart{height:440px}.empty{padding:80px 20px;text-align:center;color:var(--muted)}
+    .source-note{font-size:11px;color:#7d8894;margin-top:14px;text-align:right}
+    .drop{outline:3px dashed var(--cyan);outline-offset:-8px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:900px){.brand{align-items:flex-start;flex-direction:column}.file-actions{justify-content:flex-start}.topbar{padding-bottom:68px}.kpis{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}.page{padding:16px}.chart{height:330px}}
+    @media(max-width:540px){.kpis{grid-template-columns:1fr}.tabs{padding:0}.tab{flex:1;padding:14px 8px}.toolbar-left,.filters,.field,select{width:100%}.wide-chart{height:390px}}
+  .cpas-monitor .uxo-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cpas-monitor .uxo-grid{grid-template-columns:1.65fr 1fr}
+.cpas-monitor .uxo-muted{color:var(--muted);font-size:12px;line-height:1.6}
+.cpas-monitor .uxo-chart{padding:12px}.cpas-monitor .uxo-chart svg{width:100%;display:block}
+.cpas-monitor .uxo-methods{padding:20px}.cpas-monitor .uxo-method{margin-bottom:24px}
+.cpas-monitor .uxo-method-label{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:9px}
+.cpas-monitor .uxo-track{height:12px;border-radius:5px;background:#edf2f6;overflow:hidden}.cpas-monitor .uxo-track>div{height:100%;border-radius:5px}
+.cpas-monitor .uxo-detail{margin-top:18px}.cpas-monitor .uxo-table-wrap{overflow:auto;padding:10px 17px 20px}
+.cpas-monitor .uxo-table-wrap table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.cpas-monitor .uxo-table-wrap th,.cpas-monitor .uxo-table-wrap td{padding:13px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.cpas-monitor .uxo-table-wrap th:first-child{text-align:left;min-width:215px}.cpas-monitor .uxo-table-wrap thead{color:var(--muted);background:#f5f8fb}.cpas-monitor .uxo-total{font-weight:700;color:var(--blue)}
+@media(max-width:850px){.cpas-monitor .uxo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cpas-monitor .uxo-grid{grid-template-columns:1fr}}
+</style></head><body class="cpas-monitor"><header class="topbar"><div class="brand"><div><div class="eyebrow">Operational reporting</div><h1>UXO &amp; Explosive Ordnance</h1><p class="subtitle">Discovery, disposal and transfers from the UXO workbook.</p></div><div class="file-actions"><span id="fileName" class="file-name">No workbook loaded</span><label class="load-btn" for="fileInput">Load UXO Excel</label><input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm"><button id="clearData" class="load-btn" type="button">Clear data</button></div></div></header><main><div class="shell"><nav class="tabs" aria-label="Dashboard views"><a href="index.html" class="tab" style="text-decoration:none">Activities &amp; Violations</a><span class="tab active" aria-current="page">UXO</span></nav><div style="padding:16px 23px 0"><p id="uploadStatus" role="status" aria-live="polite" class="uxo-muted">Choose UXO data.xlsx to view the dashboard. The file is processed in this browser and is not uploaded or saved.</p></div><section id="uxo" class="page active"></section></div></main><script>const exports={};"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.UXOPage = exports.metricNames = void 0;
+exports.metricNames = ["DISCOVERED UXO", "DISPOSAL OF UXO BY EXPLOSIVES", "DISPOSAL OF UXO BY DEFORMATION", "TRANSFERRED TO LOCAL AUTHORITIES", "IED DISPOSED"];
+const labels = ["UXO discovered", "UXO disposed · explosives", "UXO disposed · deformation", "Transferred to local authorities", "IED disposed"];
+const colors = ["#2f72b7", "#42a7b0", "#83bec8", "#a4b5ca", "#df9c46"];
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+class UXOPage {
+    root;
+    rows = [];
+    year = "";
+    metric = exports.metricNames[0];
+    constructor(root) {
+        this.root = root;
+    }
+    update(rows) { this.rows = rows; this.render(); }
+    node(tag, parent, text = "", cls = "") {
+        const n = document.createElement(tag);
+        n.textContent = text;
+        n.className = cls;
+        parent.appendChild(n);
+        return n;
+    }
+    values(metric) {
+        return months.map((_, i) => {
+            const rows = this.rows.filter(r => r.month === this.year + "-" + String(i + 1).padStart(2, "0") && r.metric === metric && r.value !== null);
+            return rows.length ? rows.reduce((s, r) => s + r.value, 0) : null;
+        });
+    }
+    sum(metric) { const a = this.values(metric).filter(v => v !== null); return a.length ? a.reduce((s, v) => s + v, 0) : null; }
+    format(v) { return v === null ? "—" : v.toLocaleString("en-US"); }
+    render() {
+        const years = Array.from(new Set(this.rows.map(r => r.month.slice(0, 4)))).sort();
+        if (!years.includes(this.year))
+            this.year = years[years.length - 1] || "";
+        this.root.replaceChildren();
+        const toolbar = this.node("div", this.root, "", "toolbar");
+        const title = this.node("div", toolbar);
+        this.node("h2", title, "Explosive ordnance overview");
+        this.node("p", title, "Discovery, disposal and transfers · monthly reporting", "uxo-muted");
+        const field = this.node("div", toolbar, "", "field");
+        this.node("label", field, "Reporting year");
+        const year = this.node("select", field);
+        year.setAttribute("aria-label", "UXO reporting year");
+        years.forEach(y => { const o = this.node("option", year, y); o.value = y; o.selected = y === this.year; });
+        year.onchange = () => { this.year = year.value; this.render(); };
+        if (!this.rows.length) {
+            this.node("div", this.root, "Add UXO Date, Category, Type, Subtype and Count fields to this visual. Category must be UXO; Type must contain the original metric labels.", "empty");
+            return;
+        }
+        const cards = this.node("div", this.root, "", "kpis uxo-kpis");
+        exports.metricNames.forEach((m, i) => { const card = this.node("article", cards, "", "kpi"); card.style.setProperty("--accent", colors[i]); this.node("div", card, labels[i], "kpi-label"); this.node("div", card, this.format(this.sum(m)), "kpi-value"); this.node("div", card, this.year + " · reported values", "kpi-note"); });
+        const grid = this.node("div", this.root, "", "grid-2 uxo-grid");
+        const trend = this.node("article", grid, "", "card");
+        const head = this.node("div", trend, "", "card-head");
+        this.node("h2", head, "Monthly activity");
+        this.node("p", head, "Select a metric · gaps indicate unreported values");
+        const select = this.node("select", head);
+        select.setAttribute("aria-label", "UXO trend metric");
+        exports.metricNames.forEach((m, i) => { const o = this.node("option", select, labels[i]); o.value = m; o.selected = m === this.metric; });
+        select.onchange = () => { this.metric = select.value; this.render(); };
+        const chart = this.node("div", trend, "", "uxo-chart");
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 660 270");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", labels[exports.metricNames.indexOf(this.metric)] + " by month");
+        chart.appendChild(svg);
+        const shape = (tag, attrs, text) => { const n = document.createElementNS(svg.namespaceURI, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); if (text)
+            n.textContent = text; svg.appendChild(n); return n; };
+        const values = this.values(this.metric), max = Math.max(1, ...values.filter(v => v !== null));
+        for (let t = 0; t <= 4; t++) {
+            const y = 220 - t * 45;
+            shape("line", { x1: "48", x2: "640", y1: String(y), y2: String(y), stroke: "#e5ebf0" });
+            shape("text", { x: "40", y: String(y + 4), "text-anchor": "end", fill: "#657180", "font-size": "11" }, Math.round(max * t / 4).toString());
+        }
+        values.forEach((v, i) => { const x = 57 + i * 49; shape("text", { x: String(x + 14), y: "244", "text-anchor": "middle", fill: "#657180", "font-size": "11" }, months[i]); if (v === null) {
+            shape("text", { x: String(x + 14), y: "213", "text-anchor": "middle", fill: "#a3adb8" }, "—");
+            return;
+        } const h = v / max * 180; const bar = shape("rect", { x: String(x), y: String(220 - h), width: "28", height: String(Math.max(h, 1)), rx: "4", fill: colors[exports.metricNames.indexOf(this.metric)], tabindex: "0" }); const title = document.createElementNS(svg.namespaceURI, "title"); title.textContent = months[i] + " " + this.year + ": " + v.toLocaleString("en-US"); bar.appendChild(title); });
+        const breakdown = this.node("article", grid, "", "card");
+        const bh = this.node("div", breakdown, "", "card-head");
+        this.node("h2", bh, "UXO disposal and transfers");
+        this.node("p", bh, "Recorded counts by method · IED shown separately above");
+        const methods = this.node("div", breakdown, "", "uxo-methods");
+        const methodMax = Math.max(1, ...exports.metricNames.slice(1, 4).map(m => this.sum(m) || 0));
+        exports.metricNames.slice(1, 4).forEach((m, j) => { const line = this.node("div", methods, "", "uxo-method"); const label = this.node("div", line, "", "uxo-method-label"); this.node("span", label, labels[j + 1]); this.node("strong", label, this.format(this.sum(m))); const track = this.node("div", line, "", "uxo-track"); const fill = this.node("div", track); fill.style.width = ((this.sum(m) || 0) / methodMax * 100) + "%"; fill.style.background = colors[j + 1]; });
+        this.node("p", methods, "Discovery and disposal can refer to different reporting periods. Their difference is not an outstanding-stock measure.", "uxo-muted");
+        const detail = this.node("article", this.root, "", "card uxo-detail");
+        const dh = this.node("div", detail, "", "card-head");
+        this.node("h2", dh, "Monthly reporting matrix");
+        this.node("p", dh, "— = blank / not reported; 0 = explicitly reported zero. Totals are calculated from monthly values.");
+        const wrap = this.node("div", detail, "", "uxo-table-wrap");
+        const table = this.node("table", wrap);
+        const thead = this.node("thead", table);
+        const tr = this.node("tr", thead);
+        ["Metric", ...months, "Reported total"].forEach(t => this.node("th", tr, t));
+        const tbody = this.node("tbody", table);
+        exports.metricNames.forEach((m, i) => { const row = this.node("tr", tbody); this.node("th", row, labels[i]); this.values(m).forEach(v => this.node("td", row, this.format(v))); this.node("td", row, this.format(this.sum(m)), "uxo-total"); });
+        this.node("p", this.root, "Source: UXO reporting data · current Power BI report filters apply. Annual comparisons require matching reporting periods.", "source-note");
+    }
+}
+exports.UXOPage = UXOPage;
+
+function parseUXORows(sheets){const out=[];const monthNames=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];const clean=v=>String(v??'').replace(/\s+/g,' ').trim().toUpperCase();const seen=new Set();for(const rows of sheets){let year=null,cols=[];for(const row of rows){const first=clean(row[0]);if(/^20\d{2}$/.test(first)){year=first;cols=monthNames.map(m=>row.findIndex(v=>clean(v)===m));continue;}if(!year||!exports.metricNames.includes(first))continue;if(cols.length!==12||cols.some(i=>i<0))throw Error('Expected January–December column headers beside each year.');for(let i=0;i<12;i++){const raw=row[cols[i]],blank=raw==null||String(raw).trim()==='';const value=blank?null:Number(raw);if(value!==null&&(!Number.isFinite(value)||value<0))throw Error('Invalid count in '+year+' '+monthNames[i]+' / '+first);const month=year+'-'+String(i+1).padStart(2,'0'),key=month+'|'+first;if(seen.has(key))throw Error('Duplicate year / metric block found: '+key);seen.add(key);out.push({month,metric:first,value});}}}if(!out.length)throw Error('No UXO year blocks found. Choose the UXO workbook with year and January–December headers.');return out;}
+const page=new exports.UXOPage(document.getElementById('uxo'));page.update([]);document.getElementById('uxo').querySelector('.empty').textContent='Load the UXO Excel workbook to explore yearly indicators, monthly trends and reporting details.';const input=document.getElementById('fileInput'),status=document.getElementById('uploadStatus');function clearData(){page.update([]);document.getElementById('uxo').querySelector('.empty').textContent='Load the UXO Excel workbook to begin.';input.value='';document.getElementById('fileName').textContent='No workbook loaded';}document.getElementById('clearData').onclick=()=>{clearData();status.textContent='Data cleared. Choose a workbook to begin.';};input.onchange=async()=>{const file=input.files[0];if(!file)return;clearData();status.textContent='Reading workbook…';try{if(!window.XLSX)throw Error('Excel reader could not load. Check your internet connection and refresh.');const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const sheets=wb.SheetNames.map(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true}));const rows=parseUXORows(sheets);page.update(rows);document.getElementById('fileName').textContent=file.name;status.textContent=Array.from(new Set(rows.map(r=>r.month.slice(0,4)))).length+' years loaded · blank cells remain unreported · calculated from monthly values.';}catch(e){clearData();status.textContent='Could not load workbook: '+e.message;}};</script></body></html>
